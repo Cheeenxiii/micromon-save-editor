@@ -54,6 +54,28 @@ public sealed class GameDatabase
     public required IReadOnlyList<string> Pets { get; init; }
     public required IReadOnlyList<string> Maps { get; init; }
 
+    /// <summary>For each species, the species that evolve into it (Mobimon "Evolution" read backwards).</summary>
+    public required IReadOnlyDictionary<string, IReadOnlyList<string>> PreEvolutions { get; init; }
+
+    /// <summary>Skills the game gives the starting party directly (PlayerData PlayerMobimon), by species.</summary>
+    public required IReadOnlyDictionary<string, IReadOnlyList<string>> StartingSkills { get; init; }
+
+    /// <summary>The species and every earlier form of it. Evolving keeps the skills, so all of them count.</summary>
+    public IEnumerable<string> EvolutionLine(string species)
+    {
+        var seen = new HashSet<string>();
+        var todo = new Stack<string>([species]);
+        while (todo.Count > 0)
+        {
+            var s = todo.Pop();
+            if (!seen.Add(s))
+                continue;
+            yield return s;
+            foreach (var pre in PreEvolutions.GetValueOrDefault(s) ?? [])
+                todo.Push(pre);
+        }
+    }
+
     public static GameDatabase Load(GameAssets assets)
     {
         var mobimon = assets.ReadPlist("Mobimon_SYSTEM.plist") as NSDictionary
@@ -85,6 +107,28 @@ public sealed class GameDatabase
                 if (v is NSDictionary d)
                     items[name] = new ItemInfo(name, d.Str("Description"), d.Str("Category"), d.Int("Price"), d.Str("Icon"));
 
+        var pre = new Dictionary<string, List<string>>();
+        foreach (var sp in species.Values)
+        {
+            var into = sp.Evolution.Split(',')[0].Trim();
+            if (into.Length > 0)
+            {
+                if (!pre.TryGetValue(into, out var list))
+                    pre[into] = list = [];
+                list.Add(sp.Name);
+            }
+        }
+
+        var starting = new Dictionary<string, List<string>>();
+        if (assets.ReadPlist("PlayerData_SYSTEM.plist") is NSDictionary playerData)
+            foreach (var m in playerData.Array("PlayerMobimon")?.OfType<NSDictionary>() ?? [])
+            {
+                var name = m.Str("Name");
+                if (!starting.TryGetValue(name, out var list))
+                    starting[name] = list = [];
+                list.AddRange(m.Array("Skills").Strings());
+            }
+
         var ap = assets.ReadPlist("AvatarsAndPets_SYSTEM.plist") as NSDictionary;
         var maps = assets.ReadPlist("MapPropertyData_SYSTEM.plist") as NSDictionary;
 
@@ -99,6 +143,8 @@ public sealed class GameDatabase
             Avatars = ap?.Dict("Avatars")?.Keys.OrderBy(k => k).ToList() ?? [],
             Pets = ap?.Dict("Pets")?.Keys.OrderBy(k => k).ToList() ?? [],
             Maps = maps?.Keys.OrderBy(k => k).ToList() ?? [],
+            PreEvolutions = pre.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<string>)kv.Value),
+            StartingSkills = starting.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<string>)kv.Value),
         };
     }
 

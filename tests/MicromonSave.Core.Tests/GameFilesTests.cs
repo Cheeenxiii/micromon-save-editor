@@ -104,6 +104,22 @@ public class GameFilesTests
         Assert.DoesNotContain(Legality.Check(m, db), i => i.Severity == Severity.Correction);
     }
 
+    [Fact]
+    public void SkillsFromEarlierFormsAndTheStartAreAccepted()
+    {
+        using var assets = Assets();
+        if (assets is null)
+            return;
+        var db = GameDatabase.Load(assets);
+        // The starting Ashran knows Scratch (given in the starting party data) and keeps it as an Ashgon.
+        Assert.Contains("Ashran", db.EvolutionLine("Ashgon"));
+        var m = Legality.Create(db, "Ashgon", 5, 10);
+        m.Skills = ["Scratch", "Bite"];
+        Assert.DoesNotContain(Legality.Check(m, db), i => i.Field == "Skills");
+        m.Skills = ["Splash"];
+        Assert.Contains(Legality.Check(m, db), i => i.Field == "Skills");
+    }
+
     record SpeciesInfoName(string Name)
     {
         public string RawSprite => $"RawSprite_Front_{Name}.png";

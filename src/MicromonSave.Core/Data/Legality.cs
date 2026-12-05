@@ -93,7 +93,7 @@ public static class Legality
         var skills = m.Skills;
         if (skills.Count > Monster.MaxSkills)
             issues.Add(new("Skills", Severity.Unusual, $"{skills.Count} skills; the game uses at most {Monster.MaxSkills}."));
-        var learnable = s.SkillsUpToLevel(level).ToHashSet();
+        var learnable = LearnableSkills(db, s.Name, level);
         foreach (var sk in skills)
             if (!db.Skills.ContainsKey(sk))
                 issues.Add(new("Skills", Severity.Unusual, $"Unknown skill \"{sk}\"."));
@@ -102,9 +102,34 @@ public static class Legality
         if (skills.Distinct().Count() != skills.Count)
             issues.Add(new("Skills", Severity.Unusual, "A skill is listed twice."));
         var passive = m.PassiveSkill;
-        if (passive.Length > 0 && !s.PassivesUpToLevel(level).Contains(passive))
+        if (passive.Length > 0 && !LearnablePassives(db, s.Name, level).Contains(passive))
             issues.Add(new("PassiveSkill", Severity.Unusual, $"{s.Name} does not get {passive} by level {level}."));
         return issues;
+    }
+
+    /// <summary>
+    /// Skills a Micromon of this species can know at this level: its own and its earlier forms' (evolving keeps
+    /// the skills), plus those the game gives the starting party directly.
+    /// </summary>
+    public static HashSet<string> LearnableSkills(GameDatabase db, string species, int level)
+    {
+        var set = new HashSet<string>();
+        foreach (var form in db.EvolutionLine(species))
+        {
+            if (db.Species.TryGetValue(form, out var info))
+                set.UnionWith(info.SkillsUpToLevel(level));
+            set.UnionWith(db.StartingSkills.GetValueOrDefault(form) ?? []);
+        }
+        return set;
+    }
+
+    public static HashSet<string> LearnablePassives(GameDatabase db, string species, int level)
+    {
+        var set = new HashSet<string>();
+        foreach (var form in db.EvolutionLine(species))
+            if (db.Species.TryGetValue(form, out var info))
+                set.UnionWith(info.PassivesUpToLevel(level));
+        return set;
     }
 
     /// <summary>Applies what the Guardian would correct, and sets stats to the highest accepted values.</summary>

@@ -230,7 +230,7 @@ public partial class MonsterEditor : UserControl
         {
             var s = Species;
             bool only = LearnableOnly.IsChecked == true && s is not null;
-            var names = only ? s!.SkillsUpToLevel(m.Level).Distinct().ToList() : db.Skills.Keys.OrderBy(k => k).ToList();
+            var names = only ? Legality.LearnableSkills(db, s!.Name, m.Level).OrderBy(k => k).ToList() : db.Skills.Keys.OrderBy(k => k).ToList();
             var current = m.Skills;
             for (int i = 0; i < _skillBoxes.Length; i++)
             {
@@ -242,7 +242,7 @@ public partial class MonsterEditor : UserControl
                 _skillBoxes[i].ItemsSource = list;
                 _skillBoxes[i].SelectedItem = list.First(x => x.Name == have);
             }
-            var passives = only ? s!.PassivesUpToLevel(m.Level).Distinct().ToList() : db.PassiveSkills.Keys.OrderBy(k => k).ToList();
+            var passives = only ? Legality.LearnablePassives(db, s!.Name, m.Level).OrderBy(k => k).ToList() : db.PassiveSkills.Keys.OrderBy(k => k).ToList();
             var plist = new List<NameItem> { new(None, null) };
             plist.AddRange(passives.Select(n => new NameItem(n, _session!.Images.Get(db.PassiveSkills.GetValueOrDefault(n)?.Icon ?? ""))));
             var p = m.PassiveSkill.Length == 0 ? None : m.PassiveSkill;
