@@ -38,6 +38,9 @@ public partial class MainWindow : Window
     bool _dirty;
     bool _closingConfirmed;
 
+    static string AppVersion =>
+        typeof(MainWindow).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "";
+
     public MainWindow()
     {
         InitializeComponent();
@@ -70,7 +73,7 @@ public partial class MainWindow : Window
         QuestsItem.Click += (_, _) => OpenTool(w => new QuestsWindow(_session, w));
         DexItem.Click += (_, _) => OpenTool(w => new DexWindow(_session, w));
         AboutItem.Click += async (_, _) => await Dialogs.Info(this, "About",
-            "Micromon Save Editor\n\nEdits saves of the Micromon port. Its layout follows PKHeX.\n" +
+            $"Micromon Save Editor {AppVersion}\n\nEdits saves of the Micromon port. Its layout follows PKHeX.\n" +
             "Names and sprites are read from your own copy of the game.\n\nGPL-3.0");
 
         foreach (var (label, item) in new[] { ("Trainer info", TrainerItem), ("Bag", BagItem), ("Event flags", FlagsItem), ("Quests", QuestsItem), ("Micromon-dex", DexItem) })
