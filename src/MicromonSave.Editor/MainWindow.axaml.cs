@@ -56,7 +56,8 @@ public partial class MainWindow : Window
             if (Settings.DefaultSavePath() is { } p)
                 OpenSave(p);
         };
-        OpenPhoneItem.Click += async (_, _) => await OpenFromPhone();
+        OpenPhoneItem.Click += async (_, _) => await OpenFromPhone(useAdb: false);
+        OpenAdbItem.Click += async (_, _) => await OpenFromPhone(useAdb: true);
         AdbPathItem.Click += async (_, _) => await SetAdbPath();
         SaveItem.Click += (_, _) => SaveTo(_session.Save?.Path);
         SaveAsItem.Click += async (_, _) => await SaveAsDialog();
@@ -205,33 +206,59 @@ public partial class MainWindow : Window
         }
     }
 
-    async Task<AdbDevice?> PickDevice(Adb adb)
+    /// <summary>Phones in USB file-transfer mode that hold a save.</summary>
+    static IReadOnlyList<IPhone> FindMtpPhones()
     {
-        var devices = await Task.Run(adb.Devices);
-        var single = Adb.Single(devices);
-        if (single is not null)
-            return single;
-        var ready = devices.Where(d => d.IsReady).ToList();
-        var label = await Dialogs.Choose(this, "Choose the phone", "Several devices are connected. Which one has the game?",
-            ready.Select(d => d.Label).ToList());
-        return ready.FirstOrDefault(d => d.Label == label);
+#if WINDOWS
+        return Phone.WindowsMtp.Find();
+#else
+        if (OperatingSystem.IsMacOS())
+            throw new PhoneException(
+                "macOS cannot read phones in file-transfer mode by itself. Copy the save with an MTP app " +
+                "(such as OpenMTP) and open it with File > Open save, or use File > Open from phone (adb).");
+        return MountedMtp.Find();
+#endif
     }
 
-    async Task OpenFromPhone()
+    static IReadOnlyList<IPhone> FindAdbPhones(Adb adb)
+    {
+        var devices = adb.Devices();
+        var single = Adb.Single(devices);
+        return single is not null
+            ? [new AdbPhone(adb, single)]
+            : devices.Where(d => d.IsReady).Select(d => (IPhone)new AdbPhone(adb, d)).ToList();
+    }
+
+    async Task<IPhone?> PickPhone(IReadOnlyList<IPhone> phones)
+    {
+        if (phones.Count == 1)
+            return phones[0];
+        var label = await Dialogs.Choose(this, "Choose the phone", "Several phones are connected. Which one has the game?",
+            phones.Select(d => d.Label).ToList());
+        return phones.FirstOrDefault(d => d.Label == label);
+    }
+
+    async Task OpenFromPhone(bool useAdb)
     {
         if (!await ConfirmDiscard())
             return;
-        if (await FindAdb() is not { } adb)
+        Adb? adb = null;
+        if (useAdb && (adb = await FindAdb()) is null)
             return;
         try
         {
-            if (await PickDevice(adb) is not { } device)
+            UpdateStatus("Looking for the phone...");
+            var phones = await Task.Run(() => adb is null ? FindMtpPhones() : FindAdbPhones(adb));
+            if (await PickPhone(phones) is not { } phone)
+            {
+                UpdateStatus();
                 return;
-            UpdateStatus($"Reading the save from {device.Label}...");
+            }
+            UpdateStatus($"Reading the save from {phone.Label}...");
             Directory.CreateDirectory(PhoneFolder);
             var local = System.IO.Path.Combine(PhoneFolder, "DATA");
             File.Delete(local);
-            await Task.Run(() => adb.Pull(device.Serial, local));
+            await Task.Run(() => phone.Pull(local));
 
             // The phone's original, kept in case the edited save ever needs to be undone.
             var backups = System.IO.Path.Combine(Settings.Folder, "phone-backups");
@@ -239,63 +266,58 @@ public partial class MainWindow : Window
             var backup = System.IO.Path.Combine(backups, $"DATA-{DateTime.Now:yyyyMMdd-HHmmss}.bak");
             File.Copy(local, backup, overwrite: true);
 
-            await LoadSave(local, new PhoneSave(device, local));
-            UpdateStatus($"Opened the save from {device.Label}. The phone's original is kept in {backup}.");
+            await LoadSave(local, new PhoneSave(phone, local));
+            UpdateStatus($"Opened the save from {phone.Label}. The phone's original is kept in {backup}.");
         }
-        catch (AdbException e)
-        {
-            UpdateStatus();
-            await Dialogs.Info(this, "Cannot read the save from the phone", e.Message);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is PhoneException or IOException or UnauthorizedAccessException)
         {
             UpdateStatus();
             await Dialogs.Info(this, "Cannot read the save from the phone", e.Message);
         }
     }
 
-    async Task SaveToPhone(PhoneSave phone)
+    async Task SaveToPhone(PhoneSave saved)
     {
         if (_session.Save is null)
             return;
+        var phone = saved.Device;
         const string stopAndSave = "Close the game and save";
         const string save = "Save (the game is closed)";
-        var answer = await Dialogs.Ask(this, "Save to the phone",
-            $"Write the save to {phone.Device.Label}?\n\n" +
-            "The game must be fully closed, not just in the background: a running game writes the save it has in memory " +
-            "over this one.\n\n\"Close the game and save\" force-stops the game first (adb shell am force-stop " +
-            Adb.Package + "). Anything not saved in the game is lost.",
-            stopAndSave, save, "Cancel");
+        var text = $"Write the save to {phone.Label}?\n\n" +
+                   "The game must be fully closed, not just in the background: a running game writes the save it has in memory " +
+                   "over this one.";
+        string? answer;
+        if (phone.CanCloseGame)
+            answer = await Dialogs.Ask(this, "Save to the phone",
+                text + "\n\n\"Close the game and save\" force-stops the game first (adb shell am force-stop " +
+                PhonePaths.Package + "). Anything not saved in the game is lost.",
+                stopAndSave, save, "Cancel");
+        else
+            answer = await Dialogs.Ask(this, "Save to the phone",
+                text + " Close it from the phone's recent apps before saving.", save, "Cancel");
         if (answer != stopAndSave && answer != save)
-            return;
-        if (await FindAdb() is not { } adb)
             return;
         try
         {
-            _session.Save.Save(phone.LocalPath);
-            UpdateStatus($"Writing the save to {phone.Device.Label}...");
-            var check = phone.LocalPath + ".check";
+            _session.Save.Save(saved.LocalPath);
+            UpdateStatus($"Writing the save to {phone.Label}...");
+            var check = saved.LocalPath + ".check";
             await Task.Run(() =>
             {
                 if (answer == stopAndSave)
-                    adb.ForceStop(phone.Device.Serial);
-                adb.Push(phone.Device.Serial, phone.LocalPath);
+                    phone.CloseGame();
+                phone.Push(saved.LocalPath);
                 File.Delete(check);
-                adb.Pull(phone.Device.Serial, check);
+                phone.Pull(check);
             });
-            var same = File.ReadAllBytes(check).AsSpan().SequenceEqual(File.ReadAllBytes(phone.LocalPath));
+            var same = File.ReadAllBytes(check).AsSpan().SequenceEqual(File.ReadAllBytes(saved.LocalPath));
             File.Delete(check);
             if (!same)
-                throw new AdbException("The save read back from the phone differs from the one written. Try again with the game closed.");
+                throw new PhoneException("The save read back from the phone differs from the one written. Try again with the game closed.");
             _dirty = false;
-            UpdateStatus($"Saved to {phone.Device.Label} ({Adb.RemoteSavePath}).");
+            UpdateStatus($"Saved to {phone.Label} ({phone.Where}).");
         }
-        catch (AdbException e)
-        {
-            UpdateStatus();
-            await Dialogs.Info(this, "Cannot write the save to the phone", e.Message);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is PhoneException or IOException or UnauthorizedAccessException)
         {
             UpdateStatus();
             await Dialogs.Info(this, "Cannot write the save to the phone", e.Message);
@@ -712,7 +734,7 @@ public partial class MainWindow : Window
     void UpdateStatus(string? message = null)
     {
         var s = _session.Save;
-        var where = _session.Phone is { } ph ? $"{ph.Device.Label}: {Adb.RemoteSavePath}" : s?.Path;
+        var where = _session.Phone is { } ph ? $"{ph.Device.Label}: {ph.Device.Where}" : s?.Path;
         Title = s is null ? "Micromon Save Editor" : $"Micromon Save Editor - {where}{(_dirty ? " *" : "")}";
         if (message is not null)
         {

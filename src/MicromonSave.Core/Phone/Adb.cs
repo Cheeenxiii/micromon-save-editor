@@ -3,7 +3,19 @@ using System.Diagnostics;
 namespace MicromonSave.Core.Phone;
 
 /// <summary>An adb failure, with a message meant for the user.</summary>
-public sealed class AdbException(string message) : Exception(message);
+public sealed class AdbException(string message) : PhoneException(message);
+
+/// <summary>A phone reached over adb.</summary>
+public sealed class AdbPhone(Adb adb, AdbDevice device) : IPhone
+{
+    public AdbDevice Device => device;
+    public string Label => device.Label;
+    public string Where => Adb.RemoteSavePath;
+    public bool CanCloseGame => true;
+    public void CloseGame() => adb.ForceStop(device.Serial);
+    public void Pull(string local) => adb.Pull(device.Serial, local);
+    public void Push(string local) => adb.Push(device.Serial, local);
+}
 
 /// <summary>One line of <c>adb devices -l</c>.</summary>
 public sealed record AdbDevice(string Serial, string State, string? Model)

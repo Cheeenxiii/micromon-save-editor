@@ -40,5 +40,5 @@ public sealed record NameItem(string Name, Bitmap? Icon)
     public override string ToString() => Name;
 }
 
-/// <summary>A save pulled from a phone: the device, and the local copy the editor works on.</summary>
-public sealed record PhoneSave(AdbDevice Device, string LocalPath);
+/// <summary>A save pulled from a phone: the phone, and the local copy the editor works on.</summary>
+public sealed record PhoneSave(IPhone Device, string LocalPath);

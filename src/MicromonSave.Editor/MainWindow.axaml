@@ -8,7 +8,8 @@
       <MenuItem Header="_File">
         <MenuItem x:Name="OpenItem" Header="_Open save..." InputGesture="Ctrl+O" HotKey="Ctrl+O" />
         <MenuItem x:Name="OpenDefaultItem" Header="Open the game's save" />
-        <MenuItem x:Name="OpenPhoneItem" Header="Open from _phone (adb)..." />
+        <MenuItem x:Name="OpenPhoneItem" Header="Open from _phone (USB file transfer)..." />
+        <MenuItem x:Name="OpenAdbItem" Header="Open from phone (adb)..." />
         <MenuItem x:Name="RecentMenu" Header="Open _recent" />
         <MenuItem x:Name="SaveItem" Header="_Save" InputGesture="Ctrl+S" HotKey="Ctrl+S" />
         <MenuItem x:Name="SaveAsItem" Header="Save _as..." />

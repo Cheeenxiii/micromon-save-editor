@@ -22,7 +22,7 @@ Get the archive for your system from [Releases](https://github.com/Cheeenxiii/mi
 - **Event flags:** the story switches and variables, with search.
 - **Quests:** the status of each quest in the log.
 - **Micromon-dex:** seen and captured.
-- **Android:** open the phone's save over adb and write it back.
+- **Android:** open the phone's save over USB file transfer or adb, and write it back.
 
 Money is written the way the game stores it: gold and diamonds are encoded, and split into ten pieces whose sum the game reads on load.
 
@@ -46,13 +46,17 @@ To edit a Micromon, click its slot, change it on the left, then right-click a sl
 
 ### Android saves
 
-Recent builds of the Android port keep the save where a computer can reach it. Older builds keep it in a private folder; update the game and save once in it first.
+Recent builds of the Android port keep the save in `Android/data/org.micromonport.game/files/DATA`, where a computer can reach it. Older builds keep it in a private folder; update the game and save once in it first.
 
-**By USB file transfer:** connect the phone, choose *File transfer* on it, and copy `Android/data/org.micromonport.game/files/DATA` to the computer. Edit the copy, then copy it back over the original with the game closed. Some phones hide `Android/data` from file transfer; use adb then.
+Whichever way you use, the game must be fully closed (swiped away from the recent apps) before the save is written back: a running game writes its own save over the file.
 
-**With adb:** turn on USB debugging on the phone (Settings > Developer options), connect it, and accept the "Allow USB debugging?" prompt. Then use **File > Open from phone (adb)...**. If several devices are connected, the editor asks which one. It keeps a copy of the phone's original in its settings folder, under `phone-backups`. **File > Save** writes the save back to the same phone. The game must be fully closed, since a running game writes its own save over the file; the editor offers to force-stop it first.
+**Copy the file by hand:** connect the phone by USB, choose *File transfer* in its USB notification, and copy `Android/data/org.micromonport.game/files/DATA` to the computer. Edit the copy, then copy it back over the original.
 
-The editor looks for adb on `PATH`, in `ANDROID_HOME` or `ANDROID_SDK_ROOT`, and in the Android SDK's usual folder. **File > Phone: set adb path...** points it to another one.
+**File > Open from phone (USB file transfer)...:** the same thing from the editor, with the phone in *File transfer* mode. On Linux, open the phone once in the file manager first so that the desktop mounts it (GNOME and KDE both do). Windows needs nothing more. macOS has no built-in support for file transfer; use one of the other ways there.
+
+**File > Open from phone (adb)...:** for phones with USB debugging on (Settings > Developer options). Accept the "Allow USB debugging?" prompt on the phone. When saving, the editor can force-stop the game first. It looks for adb on `PATH`, in `ANDROID_HOME` or `ANDROID_SDK_ROOT`, and in the Android SDK's usual folder; **File > Phone: set adb path...** points it to another one.
+
+With either menu, the editor asks which phone to use when several are connected, keeps a copy of the phone's original in its settings folder under `phone-backups`, and **File > Save** writes the save back to the same phone. If the phone shows no files, unlock it and allow file transfer.
 
 ## Building
 

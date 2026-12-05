@@ -33,6 +33,7 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           dotnet publish src/MicromonSave.Editor -c Release -r ${{ matrix.rid }} --self-contained \
             -p:PublishSingleFile=true -p:Version=$version -o out
+          rm -f out/*.pdb
           cp README.md LICENSE out/
           name="MicromonSaveEditor-$version-${{ matrix.rid }}"
           if [ "${{ matrix.rid }}" = "win-x64" ]; then
