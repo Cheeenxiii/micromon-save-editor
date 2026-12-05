@@ -8,9 +8,13 @@ public sealed class Settings
     public string? GameFilesPath { get; set; }
     public List<string> RecentSaves { get; set; } = [];
 
-    static string FilePath =>
-        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "MicromonSaveEditor", "settings.json");
+    /// <summary>adb's location, or null to look for it on PATH and in the usual SDK folders.</summary>
+    public string? AdbPath { get; set; }
+
+    public static string Folder =>
+        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MicromonSaveEditor");
+
+    static string FilePath => System.IO.Path.Combine(Folder, "settings.json");
 
     public static Settings Load()
     {

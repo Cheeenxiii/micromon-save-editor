@@ -1,6 +1,7 @@
 using Avalonia.Media.Imaging;
 using MicromonSave.Core.Data;
 using MicromonSave.Core.GameFiles;
+using MicromonSave.Core.Phone;
 using MicromonSave.Core.Save;
 
 namespace MicromonSave.Editor;
@@ -13,6 +14,9 @@ public sealed class Session
     public GameAssets? Assets { get; private set; }
     public GameDatabase? Db { get; private set; }
     public Images Images { get; private set; } = new(null);
+
+    /// <summary>Set when the open save was pulled from a phone: saving pushes it back there.</summary>
+    public PhoneSave? Phone { get; set; }
 
     public void OpenGameFiles(string path)
     {
@@ -35,3 +39,6 @@ public sealed record NameItem(string Name, Bitmap? Icon)
 {
     public override string ToString() => Name;
 }
+
+/// <summary>A save pulled from a phone: the device, and the local copy the editor works on.</summary>
+public sealed record PhoneSave(AdbDevice Device, string LocalPath);

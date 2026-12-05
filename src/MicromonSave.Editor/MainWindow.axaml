@@ -8,12 +8,14 @@
       <MenuItem Header="_File">
         <MenuItem x:Name="OpenItem" Header="_Open save..." InputGesture="Ctrl+O" HotKey="Ctrl+O" />
         <MenuItem x:Name="OpenDefaultItem" Header="Open the game's save" />
+        <MenuItem x:Name="OpenPhoneItem" Header="Open from _phone (adb)..." />
         <MenuItem x:Name="RecentMenu" Header="Open _recent" />
         <MenuItem x:Name="SaveItem" Header="_Save" InputGesture="Ctrl+S" HotKey="Ctrl+S" />
         <MenuItem x:Name="SaveAsItem" Header="Save _as..." />
         <Separator />
         <MenuItem x:Name="GameFilesItem" Header="Game files: open IPA..." />
         <MenuItem x:Name="GameFolderItem" Header="Game files: open folder..." />
+        <MenuItem x:Name="AdbPathItem" Header="Phone: set adb path..." />
         <Separator />
         <MenuItem x:Name="ExitItem" Header="E_xit" />
       </MenuItem>
