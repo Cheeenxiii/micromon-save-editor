@@ -22,6 +22,7 @@ Get the archive for your system from [Releases](https://github.com/Cheeenxiii/mi
 - **Event flags:** the story switches and variables, with search.
 - **Quests:** the status of each quest in the log.
 - **Micromon-dex:** seen and captured.
+- **Android:** open the phone's save over adb and write it back.
 
 Money is written the way the game stores it: gold and diamonds are encoded, and split into ten pieces whose sum the game reads on load.
 
@@ -41,7 +42,17 @@ To edit a Micromon, click its slot, change it on the left, then right-click a sl
 |---|---|
 | Windows | `%LOCALAPPDATA%\Micromon\DATA` |
 | Linux | `~/.config/Micromon/DATA` (or `$XDG_CONFIG_HOME/Micromon/DATA`) |
-| Android | in the app's private folder; release builds cannot copy it out, so Android saves cannot be edited yet |
+| Android | `Android/data/org.micromonport.game/files/DATA` on the phone's storage |
+
+### Android saves
+
+Recent builds of the Android port keep the save where a computer can reach it. Older builds keep it in a private folder; update the game and save once in it first.
+
+**By USB file transfer:** connect the phone, choose *File transfer* on it, and copy `Android/data/org.micromonport.game/files/DATA` to the computer. Edit the copy, then copy it back over the original with the game closed. Some phones hide `Android/data` from file transfer; use adb then.
+
+**With adb:** turn on USB debugging on the phone (Settings > Developer options), connect it, and accept the "Allow USB debugging?" prompt. Then use **File > Open from phone (adb)...**. If several devices are connected, the editor asks which one. It keeps a copy of the phone's original in its settings folder, under `phone-backups`. **File > Save** writes the save back to the same phone. The game must be fully closed, since a running game writes its own save over the file; the editor offers to force-stop it first.
+
+The editor looks for adb on `PATH`, in `ANDROID_HOME` or `ANDROID_SDK_ROOT`, and in the Android SDK's usual folder. **File > Phone: set adb path...** points it to another one.
 
 ## Building
 
