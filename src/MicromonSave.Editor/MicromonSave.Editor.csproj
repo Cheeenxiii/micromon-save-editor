@@ -7,6 +7,8 @@
     <AssemblyName>MicromonSaveEditor</AssemblyName>
     <RootNamespace>MicromonSave.Editor</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
   </PropertyGroup>
 
   <ItemGroup>

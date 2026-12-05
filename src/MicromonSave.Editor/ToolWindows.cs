@@ -92,7 +92,7 @@ public abstract class ToolWindow : Window
 
     protected static TextBox SearchBox(Action<string> onChange)
     {
-        var box = new TextBox { Watermark = "Search", Margin = new Thickness(8, 8, 8, 4) };
+        var box = new TextBox { PlaceholderText = "Search", Margin = new Thickness(8, 8, 8, 4) };
         box.TextChanged += (_, _) => onChange(box.Text ?? "");
         return box;
     }
