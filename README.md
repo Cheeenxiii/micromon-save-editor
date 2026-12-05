@@ -8,6 +8,10 @@ Names, descriptions and sprites come from your own copy of the game (the `.ipa`,
 
 The editor is AI-assisted.
 
+## Download
+
+Get the archive for your system from [Releases](https://github.com/Cheeenxiii/micromon-save-editor/releases). Each holds one self-contained program; no .NET install is needed.
+
 ## Features
 
 - **Micromon:** species, nickname, level, growth, EXP, the seven stats, the four skills and the passive skill, battles, eggs.
