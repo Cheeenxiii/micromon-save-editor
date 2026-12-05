@@ -60,26 +60,20 @@ public static class Taint
     }
 
     /// <summary>
-    /// Splits a total into pieces written with "%f", as Treasure startWith: does (value / 10 each). The last piece
-    /// absorbs any float rounding so the game's truncated sum comes back to exactly the value.
+    /// Splits a total into pieces written with "%f". The game's own split (Treasure startWith:) is value / 10 in
+    /// each piece; whole-number pieces are used instead because floats hold them exactly, so the game's truncated
+    /// float sum always comes back to the value.
     /// </summary>
     public static string[] SplitPieces(int value)
     {
         value = Math.Clamp(value, 0, MaxMoney);
-        var pieces = new float[PieceCount];
+        int each = value / PieceCount;
+        var pieces = new string[PieceCount];
         for (int i = 0; i < PieceCount; i++)
-            pieces[i] = value / 10f;
-        var text = pieces.Select(Format).ToArray();
-        if (SumPieces(text) == value)
-            return text;
-        // Put the rounding error in the last piece, half a unit above the target so truncation lands on it.
-        float rest = 0f;
-        for (int i = 0; i < PieceCount - 1; i++)
-            rest += ParsePiece(text[i]);
-        text[PieceCount - 1] = Format(value - rest + 0.5f);
-        if (SumPieces(text) == value)
-            return text;
-        throw new InvalidOperationException($"Cannot split {value} into pieces.");
+            pieces[i] = Format(i == PieceCount - 1 ? value - each * (PieceCount - 1) : each);
+        if (SumPieces(pieces) != value)
+            throw new InvalidOperationException($"Cannot split {value} into pieces.");
+        return pieces;
     }
 
     static string Format(float f) => ((double)f).ToString("F6", CultureInfo.InvariantCulture);

@@ -1,7 +1,7 @@
 using Avalonia;
 using System;
 
-namespace MicromonSave.Avalonia;
+namespace MicromonSave.Editor;
 
 class Program
 {

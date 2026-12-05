@@ -83,6 +83,13 @@ public class SaveFileTests
     }
 
     [Fact]
+    public void WritesNoByteOrderMark()
+    {
+        var bytes = SaveFile.Parse(SyntheticSave(1)).ToBytes();
+        Assert.Equal((byte)'<', bytes[0]);
+    }
+
+    [Fact]
     public void RejectsOtherPlists()
     {
         using var ms = new MemoryStream();

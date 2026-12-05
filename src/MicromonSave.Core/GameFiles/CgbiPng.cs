@@ -14,9 +14,10 @@ public static class CgbiPng
     public static bool IsCgbi(ReadOnlySpan<byte> png) =>
         png.Length > 16 && png[..8].SequenceEqual(Signature) && png.Slice(12, 4).SequenceEqual("CgBI"u8);
 
-    public static byte[] ToStandardPng(byte[] png)
+    public static byte[] ToStandardPng(byte[] png, bool trim = false)
     {
-        if (!IsCgbi(png))
+        bool cgbi = IsCgbi(png);
+        if (!cgbi && !trim)
             return png;
         int pos = 8;
         byte[]? ihdr = null;
@@ -40,17 +41,23 @@ public static class CgbiPng
         int h = BinaryPrimitives.ReadInt32BigEndian(ihdr.AsSpan(4));
         byte depth = ihdr[8], colorType = ihdr[9], interlace = ihdr[12];
         if (depth != 8 || interlace != 0 || (colorType != 6 && colorType != 2))
+        {
+            if (!cgbi)
+                return png;
             throw new InvalidDataException($"Unsupported CgBI layout (depth {depth}, type {colorType}).");
+        }
         int bpp = colorType == 6 ? 4 : 3;
         int stride = w * bpp;
 
         idat.Position = 0;
-        using var inflater = new DeflateStream(idat, CompressionMode.Decompress);
+        using Stream inflater = cgbi
+            ? new DeflateStream(idat, CompressionMode.Decompress)
+            : new ZLibStream(idat, CompressionMode.Decompress);
         var raw = new byte[(stride + 1) * h];
         inflater.ReadExactly(raw);
 
         var pixels = Unfilter(raw, w, h, bpp);
-        for (int i = 0; i < pixels.Length; i += bpp)
+        for (int i = 0; cgbi && i < pixels.Length; i += bpp)
         {
             (pixels[i], pixels[i + 2]) = (pixels[i + 2], pixels[i]);
             if (bpp == 4)
@@ -61,7 +68,31 @@ public static class CgbiPng
                         pixels[i + c] = (byte)Math.Min(255, (pixels[i + c] * 255 + a / 2) / a);
             }
         }
+        if (trim && bpp == 4)
+            (pixels, w, h) = Trim(pixels, w, h);
         return Encode(w, h, colorType, pixels, bpp);
+    }
+
+    /// <summary>Crops fully transparent borders (the game's battle sprites sit in a 960x640 canvas).</summary>
+    static (byte[] Pixels, int W, int H) Trim(byte[] p, int w, int h)
+    {
+        int minX = w, minY = h, maxX = -1, maxY = -1;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (p[(y * w + x) * 4 + 3] != 0)
+                {
+                    minX = Math.Min(minX, x);
+                    maxX = Math.Max(maxX, x);
+                    minY = Math.Min(minY, y);
+                    maxY = Math.Max(maxY, y);
+                }
+        if (maxX < 0)
+            return (p, w, h);
+        int nw = maxX - minX + 1, nh = maxY - minY + 1;
+        var o = new byte[nw * nh * 4];
+        for (int y = 0; y < nh; y++)
+            Array.Copy(p, ((minY + y) * w + minX) * 4, o, y * nw * 4, nw * 4);
+        return (o, nw, nh);
     }
 
     static byte[] Unfilter(byte[] raw, int w, int h, int bpp)

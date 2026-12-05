@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:MicromonSave.Editor"
+             x:Class="MicromonSave.Editor.MonsterEditor">
+  <UserControl.Resources>
+    <DataTemplate x:Key="NameIconTemplate" x:DataType="local:NameItem">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Image Source="{Binding Icon}" Width="22" Height="22" />
+        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" BorderBrush="#C8C8C8" BorderThickness="0,1,0,0" Padding="6">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Grid.Column="0" Width="112" Height="112" BorderBrush="#A0A0A0" BorderThickness="1" Background="White">
+          <Image x:Name="SpriteImage" Stretch="Uniform" Margin="2" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="4">
+          <TextBlock x:Name="SlotLabel" FontWeight="SemiBold" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock x:Name="LegalIcon" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+            <TextBlock x:Name="LegalSummary" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+          <ScrollViewer MaxHeight="64">
+            <TextBlock x:Name="IssueList" Classes="issue" TextWrapping="Wrap" />
+          </ScrollViewer>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <TabControl x:Name="Tabs" Padding="4">
+      <TabItem Header="Main">
+        <ScrollViewer>
+        <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="4" RowSpacing="4">
+          <TextBlock Classes="label" Grid.Row="0" Text="Species" />
+          <ComboBox x:Name="SpeciesBox" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                    ItemTemplate="{StaticResource NameIconTemplate}" />
+          <TextBlock Classes="label" Grid.Row="1" Text="Nickname" />
+          <TextBox x:Name="NicknameBox" Grid.Row="1" Grid.Column="1" MaxLength="12" />
+          <TextBlock Classes="label" Grid.Row="2" Text="Level" />
+          <NumericUpDown x:Name="LevelBox" Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="999" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="130" />
+          <TextBlock Classes="label" Grid.Row="3" Text="Growth" />
+          <NumericUpDown x:Name="GrowthBox" Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="99" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="130" />
+          <TextBlock Classes="label" Grid.Row="4" Text="EXP" />
+          <NumericUpDown x:Name="ExpBox" Grid.Row="4" Grid.Column="1" Minimum="0" Maximum="9999999" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="130" />
+          <TextBlock Classes="label" Grid.Row="5" Text="Next EXP" />
+          <NumericUpDown x:Name="NextExpBox" Grid.Row="5" Grid.Column="1" Minimum="0" Maximum="9999999" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="130" />
+          <TextBlock Classes="label" Grid.Row="6" Text="Element" />
+          <TextBlock x:Name="ElementText" Grid.Row="6" Grid.Column="1" VerticalAlignment="Center" />
+          <TextBlock Classes="label" Grid.Row="7" Text="Category" />
+          <TextBlock x:Name="CategoryText" Grid.Row="7" Grid.Column="1" VerticalAlignment="Center" />
+          <TextBlock Classes="label" Grid.Row="8" Text="Evolves" />
+          <TextBlock x:Name="EvolutionText" Grid.Row="8" Grid.Column="1" VerticalAlignment="Center" />
+          <CheckBox x:Name="EggBox" Grid.Row="9" Grid.Column="1" Content="Egg" />
+          <TextBlock Classes="label" Grid.Row="10" Text="Hatch in" />
+          <NumericUpDown x:Name="HatchBox" Grid.Row="10" Grid.Column="1" Minimum="0" Maximum="9999" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="130" />
+        </Grid>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Stats">
+        <ScrollViewer>
+        <StackPanel Margin="4" Spacing="6">
+          <Grid x:Name="StatsGrid" ColumnDefinitions="70,60,130,60" RowSpacing="3" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="LegalMaxButton" Content="Set legal max" />
+            <Button x:Name="HealButton" Content="Heal" />
+          </StackPanel>
+          <TextBlock Foreground="#606060" TextWrapping="Wrap"
+                     Text="Max is the highest value the game accepts for this level and growth. Above it, the game lowers the stat when the Micromon is in the party and counts a correction." />
+        </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Skills">
+        <ScrollViewer>
+        <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="4" RowSpacing="4">
+          <TextBlock Classes="label" Grid.Row="0" Text="Skill 1" />
+          <ComboBox x:Name="Skill1" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource NameIconTemplate}" />
+          <TextBlock Classes="label" Grid.Row="1" Text="Skill 2" />
+          <ComboBox x:Name="Skill2" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource NameIconTemplate}" />
+          <TextBlock Classes="label" Grid.Row="2" Text="Skill 3" />
+          <ComboBox x:Name="Skill3" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource NameIconTemplate}" />
+          <TextBlock Classes="label" Grid.Row="3" Text="Skill 4" />
+          <ComboBox x:Name="Skill4" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource NameIconTemplate}" />
+          <TextBlock Classes="label" Grid.Row="4" Text="Passive" />
+          <ComboBox x:Name="PassiveBox" Grid.Row="4" Grid.Column="1" HorizontalAlignment="Stretch" ItemTemplate="{StaticResource NameIconTemplate}" />
+          <CheckBox x:Name="LearnableOnly" Grid.Row="5" Grid.Column="1" Content="Only what it learns by its level" IsChecked="True" />
+          <TextBlock x:Name="SkillInfo" Grid.Row="6" Grid.ColumnSpan="2" TextWrapping="Wrap" Foreground="#404040" Margin="0,4,0,0" />
+        </Grid>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Misc">
+        <ScrollViewer>
+        <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="4" RowSpacing="4">
+          <TextBlock Classes="label" Grid.Row="0" Text="Battles" />
+          <NumericUpDown x:Name="BattlesBox" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="9999999" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="130" />
+          <TextBlock Classes="label" Grid.Row="1" Text="Lost" />
+          <NumericUpDown x:Name="LostBox" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="9999999" FormatString="0" Increment="1" HorizontalAlignment="Left" Width="130" />
+          <TextBlock Classes="label" Grid.Row="2" Text="Effects" />
+          <TextBlock x:Name="EffectsText" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock Classes="label" Grid.Row="3" Text="Loot" />
+          <TextBlock x:Name="LootText" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

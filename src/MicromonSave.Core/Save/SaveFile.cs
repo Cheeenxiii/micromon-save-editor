@@ -45,7 +45,9 @@ public sealed class SaveFile
     {
         using var ms = new MemoryStream();
         PropertyListParser.SaveAsXml(Root, ms);
-        return ms.ToArray();
+        var bytes = ms.ToArray();
+        // The library writes a UTF-8 byte order mark; the game's own saves have none.
+        return bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]) ? bytes[3..] : bytes;
     }
 
     /// <summary>Writes the save through a temp file and a rename, keeping the previous file as DATA.bak.</summary>

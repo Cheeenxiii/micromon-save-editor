@@ -1,0 +1,74 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MicromonSave.Editor"
+        x:Class="MicromonSave.Editor.MainWindow"
+        Title="Micromon Save Editor" Width="920" Height="640" MinWidth="820" MinHeight="560">
+  <DockPanel>
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="_File">
+        <MenuItem x:Name="OpenItem" Header="_Open save..." InputGesture="Ctrl+O" HotKey="Ctrl+O" />
+        <MenuItem x:Name="OpenDefaultItem" Header="Open the game's save" />
+        <MenuItem x:Name="RecentMenu" Header="Open _recent" />
+        <MenuItem x:Name="SaveItem" Header="_Save" InputGesture="Ctrl+S" HotKey="Ctrl+S" />
+        <MenuItem x:Name="SaveAsItem" Header="Save _as..." />
+        <Separator />
+        <MenuItem x:Name="GameFilesItem" Header="Game files: open IPA..." />
+        <MenuItem x:Name="GameFolderItem" Header="Game files: open folder..." />
+        <Separator />
+        <MenuItem x:Name="ExitItem" Header="E_xit" />
+      </MenuItem>
+      <MenuItem Header="_Micromon">
+        <MenuItem x:Name="NewMonsterItem" Header="_New Micromon in the editor" />
+        <MenuItem x:Name="HealPartyItem" Header="_Heal the party" />
+        <MenuItem x:Name="LegalPartyItem" Header="Set the party to _legal max stats" />
+      </MenuItem>
+      <MenuItem Header="_Tools">
+        <MenuItem x:Name="TrainerItem" Header="_Trainer info" />
+        <MenuItem x:Name="BagItem" Header="_Bag" />
+        <MenuItem x:Name="FlagsItem" Header="_Event flags" />
+        <MenuItem x:Name="QuestsItem" Header="_Quests" />
+        <MenuItem x:Name="DexItem" Header="Micromon-_dex" />
+      </MenuItem>
+      <MenuItem Header="_Help">
+        <MenuItem x:Name="AboutItem" Header="_About" />
+      </MenuItem>
+    </Menu>
+    <Border DockPanel.Dock="Bottom" BorderBrush="#C8C8C8" BorderThickness="0,1,0,0" Padding="6,3" Background="#F0F0F0">
+      <TextBlock x:Name="StatusText" />
+    </Border>
+    <Grid ColumnDefinitions="390,*">
+      <Border Grid.Column="0" BorderBrush="#C8C8C8" BorderThickness="0,0,1,0">
+        <local:MonsterEditor x:Name="Editor" />
+      </Border>
+      <TabControl Grid.Column="1" x:Name="RightTabs" Padding="6">
+        <TabItem Header="Storage">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" Margin="0,0,0,6">
+              <Button x:Name="PrevBox" Content="&lt;&lt;" />
+              <ComboBox x:Name="BoxSelector" Width="140" />
+              <Button x:Name="NextBox" Content="&gt;&gt;" />
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Bottom" Foreground="#606060" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="Click a slot to view it. Right-click for Set and Delete; drag to move or swap. Storage is the Hatchery den." />
+            <UniformGrid x:Name="BoxGrid" Columns="6" Rows="5" HorizontalAlignment="Center" VerticalAlignment="Top" />
+          </DockPanel>
+        </TabItem>
+        <TabItem Header="Party">
+          <StackPanel>
+            <UniformGrid x:Name="PartyGrid" Columns="2" Rows="3" HorizontalAlignment="Center" Margin="0,8,0,0" />
+            <TextBlock Foreground="#606060" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="The party holds 1 to 6 Micromon. The game checks party stats when it saves." />
+          </StackPanel>
+        </TabItem>
+        <TabItem Header="SAV">
+          <StackPanel Spacing="8">
+            <WrapPanel x:Name="SavButtons" Orientation="Horizontal" />
+            <Border BorderBrush="#C8C8C8" BorderThickness="1" Padding="8">
+              <TextBlock x:Name="SaveSummary" TextWrapping="Wrap" />
+            </Border>
+          </StackPanel>
+        </TabItem>
+      </TabControl>
+    </Grid>
+  </DockPanel>
+</Window>

@@ -66,10 +66,12 @@ public sealed class GameAssets : IDisposable
     }
 
     /// <summary>A standard PNG for an image name such as "Kriti_ATB.png", or null when the game has none.</summary>
-    public byte[]? ReadImage(string name)
+    /// <param name="trim">Crop transparent borders.</param>
+    public byte[]? ReadImage(string name, bool trim = false)
     {
+        var cacheKey = trim ? name + "|trim" : name;
         lock (_imageCache)
-            if (_imageCache.TryGetValue(name, out var cached))
+            if (_imageCache.TryGetValue(cacheKey, out var cached))
                 return cached;
         var stem = System.IO.Path.GetFileNameWithoutExtension(name);
         var ext = System.IO.Path.GetExtension(name);
@@ -79,14 +81,14 @@ public sealed class GameAssets : IDisposable
         {
             try
             {
-                png = CgbiPng.ToStandardPng(bytes);
+                png = CgbiPng.ToStandardPng(bytes, trim);
             }
             catch (InvalidDataException)
             {
             }
         }
         lock (_imageCache)
-            _imageCache[name] = png;
+            _imageCache[cacheKey] = png;
         return png;
     }
 
