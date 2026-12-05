@@ -2,6 +2,7 @@ using MicromonSave.Core.Phone;
 
 namespace MicromonSave.Core.Tests;
 
+/// <summary>Linux desktop mounts; their folder names (such as "mtp:host=...") are not valid on Windows.</summary>
 public sealed class MountedMtpTests : IDisposable
 {
     readonly DirectoryInfo _run = Directory.CreateTempSubdirectory();
@@ -33,6 +34,8 @@ public sealed class MountedMtpTests : IDisposable
     [Fact]
     public void LockedPhoneShowsNoStorage()
     {
+        if (OperatingSystem.IsWindows())
+            return;
         Directory.CreateDirectory(Path.Combine(_run.FullName, "gvfs", "mtp:host=Google_Pixel_7_1A2B3C"));
         var e = Assert.Throws<PhoneException>(() => MountedMtp.Find(_run.FullName));
         Assert.Contains("Unlock it and allow file transfer", e.Message);
@@ -41,6 +44,8 @@ public sealed class MountedMtpTests : IDisposable
     [Fact]
     public void GameNotUpdated()
     {
+        if (OperatingSystem.IsWindows())
+            return;
         var storage = Storage("gvfs/mtp:host=Google_Pixel_7_1A2B3C", "Internal shared storage");
         Directory.CreateDirectory(Path.Combine(storage, "Android", "data"));
         var e = Assert.Throws<PhoneException>(() => MountedMtp.Find(_run.FullName));
@@ -50,6 +55,8 @@ public sealed class MountedMtpTests : IDisposable
     [Fact]
     public void ReadsAndWritesTheSaveOnGvfsAndKio()
     {
+        if (OperatingSystem.IsWindows())
+            return;
         var gnome = Storage("gvfs/mtp:host=Google_Pixel_7_1A2B3C", "Internal shared storage");
         var kde = Storage("kio-fuse-AbCdEf/mtp/Pixel 8", "Interner gemeinsamer Speicher");
         var save = PutSave(gnome);
